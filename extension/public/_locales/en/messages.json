@@ -1,0 +1,47 @@
+{
+  "extName": {
+    "message": "Workspaces"
+  },
+  "extDescription": {
+    "message": "Workspaces in a single window: switch context with one click without losing your tabs."
+  },
+  "menuMoveTo": {
+    "message": "Move to workspace"
+  },
+  "cmdToggleSidebar": {
+    "message": "Toggle the workspaces panel"
+  },
+  "cmdNext": {
+    "message": "Next workspace"
+  },
+  "cmdPrev": {
+    "message": "Previous workspace"
+  },
+  "cmdWorkspace1": {
+    "message": "Go to workspace 1"
+  },
+  "cmdWorkspace2": {
+    "message": "Go to workspace 2"
+  },
+  "cmdWorkspace3": {
+    "message": "Go to workspace 3"
+  },
+  "cmdWorkspace4": {
+    "message": "Go to workspace 4"
+  },
+  "cmdWorkspace5": {
+    "message": "Go to workspace 5"
+  },
+  "cmdWorkspace6": {
+    "message": "Go to workspace 6"
+  },
+  "cmdWorkspace7": {
+    "message": "Go to workspace 7"
+  },
+  "cmdWorkspace8": {
+    "message": "Go to workspace 8"
+  },
+  "cmdWorkspace9": {
+    "message": "Go to workspace 9"
+  }
+}

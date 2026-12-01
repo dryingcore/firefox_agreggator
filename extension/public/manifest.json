@@ -1,0 +1,109 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "version": "0.1.0",
+  "default_locale": "pt_BR",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "firefox-workspaces@extension",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "permissions": [
+    "tabs",
+    "tabHide",
+    "sessions",
+    "storage",
+    "theme",
+    "menus",
+    "alarms"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ],
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "action": {
+    "default_icon": "icons/icon.svg",
+    "default_title": "__MSG_extName__"
+  },
+  "sidebar_action": {
+    "default_panel": "src/sidebar/index.html",
+    "default_title": "__MSG_extName__",
+    "default_icon": "icons/icon.svg",
+    "open_at_install": true
+  },
+  "commands": {
+    "_execute_sidebar_action": {
+      "suggested_key": {
+        "default": "Ctrl+Alt+W"
+      },
+      "description": "__MSG_cmdToggleSidebar__"
+    },
+    "ws-1": {
+      "suggested_key": {
+        "default": "Ctrl+Alt+1"
+      },
+      "description": "__MSG_cmdWorkspace1__"
+    },
+    "ws-2": {
+      "suggested_key": {
+        "default": "Ctrl+Alt+2"
+      },
+      "description": "__MSG_cmdWorkspace2__"
+    },
+    "ws-3": {
+      "suggested_key": {
+        "default": "Ctrl+Alt+3"
+      },
+      "description": "__MSG_cmdWorkspace3__"
+    },
+    "ws-4": {
+      "suggested_key": {
+        "default": "Ctrl+Alt+4"
+      },
+      "description": "__MSG_cmdWorkspace4__"
+    },
+    "ws-5": {
+      "description": "__MSG_cmdWorkspace5__"
+    },
+    "ws-6": {
+      "description": "__MSG_cmdWorkspace6__"
+    },
+    "ws-7": {
+      "description": "__MSG_cmdWorkspace7__"
+    },
+    "ws-8": {
+      "description": "__MSG_cmdWorkspace8__"
+    },
+    "ws-9": {
+      "description": "__MSG_cmdWorkspace9__"
+    },
+    "ws-next": {
+      "suggested_key": {
+        "default": "Ctrl+Alt+PageDown"
+      },
+      "description": "__MSG_cmdNext__"
+    },
+    "ws-prev": {
+      "suggested_key": {
+        "default": "Ctrl+Alt+PageUp"
+      },
+      "description": "__MSG_cmdPrev__"
+    }
+  }
+}

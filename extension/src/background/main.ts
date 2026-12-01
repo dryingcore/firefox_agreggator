@@ -1,0 +1,134 @@
+/**
+ * Background event page. Every listener is registered synchronously at the top
+ * level (MV3 event pages are unloaded when idle and re-run on the next event);
+ * the core state is rebuilt from the browser by an Init on every start.
+ */
+import initWasm, { Core } from "../core-pkg/workspaces_core.js";
+import { execute, type ExecCtx } from "./executor";
+import { dotImageData } from "./icon";
+import { MENU_PREFIX, syncMenus } from "./menus";
+import { createQueue } from "./queue";
+import { buildInit, tabSnapshot } from "./snapshot";
+import type { CoreEvent, UiAction } from "./types";
+
+const api = browser;
+const enqueue = createQueue();
+const ports = new Map<browser.runtime.Port, number>();
+let core: Core | undefined;
+
+const ctx: ExecCtx = {
+  api,
+  now: () => Date.now(),
+  drawIcon: dotImageData,
+  render() {
+    if (!core) return;
+    for (const [port, windowId] of ports) {
+      port.postMessage({ type: "view", view: core.view(windowId) });
+    }
+    const { workspaces } = core.view(-1);
+    void syncMenus(api, workspaces.map((w) => ({ id: w.id, name: w.name })));
+  },
+};
+
+async function start(): Promise<void> {
+  await initWasm();
+  core = new Core();
+  const env = await buildInit(api, crypto.randomUUID(), Date.now());
+  const cmds = core.handle(env);
+  await execute(cmds, ctx);
+  console.info(`[workspaces] ready: ${core.view(-1).workspaces.length} workspace(s), ${cmds.length} startup command(s)`);
+  void api.alarms.create("discard-tick", { periodInMinutes: 1 });
+}
+
+const ready = enqueue(start).catch((e) => console.error("[workspaces] init failed", e));
+
+/** Queues an event; `make` may be async (e.g. to read session values). */
+function dispatch(make: () => CoreEvent | Promise<CoreEvent>): void {
+  void enqueue(async () => {
+    await ready;
+    if (!core) return;
+    const event = await make();
+    await execute(core.handle({ nowMs: Date.now(), event }), ctx);
+  }).catch((e) => console.error("[workspaces] event failed", e));
+}
+
+function action(a: UiAction): void {
+  dispatch(() => ({ type: "action", action: a }));
+}
+
+async function focusedWindowId(): Promise<number | undefined> {
+  return (await api.windows.getLastFocused({ windowTypes: ["normal"] })).id;
+}
+
+// ---- browser events -------------------------------------------------------
+
+api.tabs.onCreated.addListener((tab) => dispatch(async () => ({ type: "tabCreated", tab: await tabSnapshot(api, tab) })));
+
+api.tabs.onRemoved.addListener((tabId, info) =>
+  dispatch(() => ({ type: "tabRemoved", tabId, windowId: info.windowId, windowClosing: info.isWindowClosing })),
+);
+
+api.tabs.onActivated.addListener(({ tabId, windowId }) => dispatch(() => ({ type: "tabActivated", tabId, windowId })));
+
+api.tabs.onUpdated.addListener(
+  (tabId, change) =>
+    dispatch(() => ({
+      type: "tabUpdated",
+      tabId,
+      pinned: change.pinned,
+      audible: change.audible,
+      discarded: change.discarded,
+      hidden: change.hidden,
+      title: change.title,
+      url: change.url,
+      favIconUrl: change.favIconUrl,
+    })),
+  { properties: ["pinned", "audible", "discarded", "hidden", "title", "url", "favIconUrl"] },
+);
+
+api.tabs.onAttached.addListener((tabId, info) => dispatch(() => ({ type: "tabAttached", tabId, windowId: info.newWindowId })));
+
+api.windows.onFocusChanged.addListener((windowId) => {
+  if (windowId !== api.windows.WINDOW_ID_NONE) dispatch(() => ({ type: "windowFocused", windowId }));
+});
+
+api.windows.onRemoved.addListener((windowId) => dispatch(() => ({ type: "windowRemoved", windowId })));
+
+api.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === "discard-tick") dispatch(() => ({ type: "tick" }));
+});
+
+// ---- user entry points ----------------------------------------------------
+
+api.action.onClicked.addListener(() => {
+  // Must run synchronously inside the user gesture.
+  void api.sidebarAction.toggle();
+});
+
+api.commands.onCommand.addListener(async (name) => {
+  const windowId = await focusedWindowId();
+  if (windowId === undefined) return;
+  const m = /^ws-(\d)$/.exec(name);
+  if (m) action({ type: "switchIndex", windowId, index: Number(m[1]) - 1 });
+  else if (name === "ws-next") action({ type: "switchRelative", windowId, delta: 1 });
+  else if (name === "ws-prev") action({ type: "switchRelative", windowId, delta: -1 });
+});
+
+api.menus.onClicked.addListener((info, tab) => {
+  const id = String(info.menuItemId);
+  if (tab?.id !== undefined && id.startsWith(MENU_PREFIX)) {
+    action({ type: "moveTab", tabId: tab.id, workspaceId: id.slice(MENU_PREFIX.length) });
+  }
+});
+
+api.runtime.onConnect.addListener((port) => {
+  const m = /^sidebar:(-?\d+)$/.exec(port.name);
+  if (!m) return;
+  ports.set(port, Number(m[1]));
+  port.onDisconnect.addListener(() => ports.delete(port));
+  port.onMessage.addListener((msg) => {
+    const message = msg as { type?: string; action?: UiAction };
+    if (message.type === "action" && message.action) action(message.action);
+  });
+  void ready.then(() => core && port.postMessage({ type: "view", view: core.view(Number(m[1])) }));
+});

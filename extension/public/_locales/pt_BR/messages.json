@@ -1,0 +1,47 @@
+{
+  "extName": {
+    "message": "Workspaces"
+  },
+  "extDescription": {
+    "message": "Workspaces numa única janela: troque de contexto com um clique, sem perder as abas."
+  },
+  "menuMoveTo": {
+    "message": "Mover para workspace"
+  },
+  "cmdToggleSidebar": {
+    "message": "Abrir/fechar o painel de workspaces"
+  },
+  "cmdNext": {
+    "message": "Próximo workspace"
+  },
+  "cmdPrev": {
+    "message": "Workspace anterior"
+  },
+  "cmdWorkspace1": {
+    "message": "Ir para o workspace 1"
+  },
+  "cmdWorkspace2": {
+    "message": "Ir para o workspace 2"
+  },
+  "cmdWorkspace3": {
+    "message": "Ir para o workspace 3"
+  },
+  "cmdWorkspace4": {
+    "message": "Ir para o workspace 4"
+  },
+  "cmdWorkspace5": {
+    "message": "Ir para o workspace 5"
+  },
+  "cmdWorkspace6": {
+    "message": "Ir para o workspace 6"
+  },
+  "cmdWorkspace7": {
+    "message": "Ir para o workspace 7"
+  },
+  "cmdWorkspace8": {
+    "message": "Ir para o workspace 8"
+  },
+  "cmdWorkspace9": {
+    "message": "Ir para o workspace 9"
+  }
+}
