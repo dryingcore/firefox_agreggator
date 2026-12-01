@@ -1,12 +1,13 @@
 //! The engine: owns the state, turns events into commands. Never touches the browser.
 
 mod init;
+mod tabs;
 
 use std::collections::BTreeSet;
 
 use crate::model::{Rgb, State, TabId, WindowId, WorkspaceId};
 use crate::persist::{Persisted, CURRENT_VERSION};
-use crate::protocol::{Command, Envelope, Event};
+use crate::protocol::{Command, Envelope, Event, UiAction};
 use crate::theme::palette;
 use crate::view::{TabView, View, WorkspaceView};
 
@@ -32,6 +33,32 @@ impl Engine {
         self.now = env.now_ms;
         match env.event {
             Event::Init { persisted, windows, fresh_id } => self.init(persisted, windows, fresh_id),
+            // Before the first Init there is nothing to reconcile against.
+            _ if self.s.workspaces.is_empty() => Vec::new(),
+            Event::TabCreated { tab } => self.on_tab_created(tab),
+            Event::TabRemoved { tab_id, window_id, window_closing } => {
+                self.on_tab_removed(tab_id, window_id, window_closing)
+            }
+            Event::TabActivated { tab_id, window_id } => self.on_tab_activated(tab_id, window_id),
+            Event::TabUpdated { tab_id, pinned, audible, discarded, hidden, title, url, fav_icon_url } => {
+                self.on_tab_updated(tab_id, pinned, audible, discarded, hidden, title, url, fav_icon_url)
+            }
+            Event::TabAttached { tab_id, window_id } => self.on_tab_attached(tab_id, window_id),
+            Event::WindowFocused { window_id } => {
+                self.s.last_focused_window = Some(window_id);
+                Vec::new()
+            }
+            Event::WindowRemoved { window_id } => self.on_window_removed(window_id),
+            Event::Tick => Vec::new(),
+            Event::Action { action } => self.on_action(action),
+        }
+    }
+
+    fn on_action(&mut self, action: UiAction) -> Vec<Command> {
+        match action {
+            UiAction::Switch { window_id, workspace_id } => self.switch(window_id, &workspace_id, true),
+            UiAction::SwitchIndex { window_id, index } => self.switch_index(window_id, index),
+            UiAction::SwitchRelative { window_id, delta } => self.switch_relative(window_id, delta),
             _ => Vec::new(),
         }
     }
