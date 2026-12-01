@@ -13,9 +13,11 @@ export interface WorkspaceItemProps {
   send: (action: UiAction) => void;
   /** Extra controls (menu) shown on hover. */
   actions?: ReactNode;
+  /** A dragged tab is hovering this workspace. */
+  isDropTarget?: boolean;
 }
 
-export function WorkspaceItem({ ws, windowId, send, actions }: WorkspaceItemProps) {
+export function WorkspaceItem({ ws, windowId, send, actions, isDropTarget }: WorkspaceItemProps) {
   const [expanded, setExpanded] = useState(ws.isActive);
   const style = { "--ws-color": ws.color } as CSSProperties;
 
@@ -27,6 +29,7 @@ export function WorkspaceItem({ ws, windowId, send, actions }: WorkspaceItemProp
           ws.isActive
             ? "bg-[color-mix(in_srgb,var(--ws-color)_16%,transparent)]"
             : "hover:bg-accent/60",
+          isDropTarget && "ring-2 ring-[var(--ws-color)] ring-inset",
         )}
       >
         {ws.isActive && (

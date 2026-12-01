@@ -64,5 +64,119 @@
   },
   "loading": {
     "message": "Loading…"
+  },
+  "workspaceActions": {
+    "message": "Actions for $1"
+  },
+  "edit": {
+    "message": "Edit…"
+  },
+  "delete": {
+    "message": "Delete…"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "deleteTitle": {
+    "message": "Delete “$1”?"
+  },
+  "deleteBody": {
+    "message": "The workspace goes away and its tabs are closed. This can't be undone."
+  },
+  "deleteBodyEmpty": {
+    "message": "The workspace goes away. It has no open tabs."
+  },
+  "deleteConfirm": {
+    "message": "Delete"
+  },
+  "deleteConfirmOne": {
+    "message": "Close 1 tab and delete"
+  },
+  "deleteConfirmMany": {
+    "message": "Close $1 tabs and delete"
+  },
+  "deleteOnlyOne": {
+    "message": "This is the only workspace — create another one before deleting it."
+  },
+  "createTitle": {
+    "message": "New workspace"
+  },
+  "editTitle": {
+    "message": "Edit workspace"
+  },
+  "nameLabel": {
+    "message": "Name"
+  },
+  "namePlaceholder": {
+    "message": "e.g. Company A"
+  },
+  "iconLabel": {
+    "message": "Icon"
+  },
+  "iconHint": {
+    "message": "An emoji or letter (optional)"
+  },
+  "colorLabel": {
+    "message": "Color"
+  },
+  "create": {
+    "message": "Create"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "recentColors": {
+    "message": "Recent colors"
+  },
+  "colorHex": {
+    "message": "Hexadecimal"
+  },
+  "colorR": {
+    "message": "Red"
+  },
+  "colorG": {
+    "message": "Green"
+  },
+  "colorB": {
+    "message": "Blue"
+  },
+  "tintLabel": {
+    "message": "Tint the browser"
+  },
+  "tintHint": {
+    "message": "Uses the workspace color on the tab strip and toolbar."
+  },
+  "discardLabel": {
+    "message": "Free memory of hidden tabs"
+  },
+  "discardHint": {
+    "message": "Tabs idle longer than this are unloaded and reload when you come back."
+  },
+  "discardNever": {
+    "message": "Never"
+  },
+  "minutes": {
+    "message": "After $1 min"
+  },
+  "onboardingTitle": {
+    "message": "All set"
+  },
+  "onboardingBody": {
+    "message": "Firefox will warn that an extension is hiding tabs — that's how switching workspaces works."
+  },
+  "onboardingRestore": {
+    "message": "To get your tabs back after restarting, keep “Open previous windows and tabs” enabled in Firefox settings."
+  },
+  "importWindowsOne": {
+    "message": "Import the other window as a workspace"
+  },
+  "importWindowsMany": {
+    "message": "Import the other $1 windows as workspaces"
+  },
+  "gotIt": {
+    "message": "Got it"
+  },
+  "windowName": {
+    "message": "Window $1"
   }
 }

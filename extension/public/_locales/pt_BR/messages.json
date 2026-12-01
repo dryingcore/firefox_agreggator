@@ -64,5 +64,119 @@
   },
   "loading": {
     "message": "Carregando…"
+  },
+  "workspaceActions": {
+    "message": "Ações de $1"
+  },
+  "edit": {
+    "message": "Editar…"
+  },
+  "delete": {
+    "message": "Excluir…"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "deleteTitle": {
+    "message": "Excluir “$1”?"
+  },
+  "deleteBody": {
+    "message": "O workspace some e as abas dele são fechadas. Não dá para desfazer."
+  },
+  "deleteBodyEmpty": {
+    "message": "O workspace some. Ele não tem abas abertas."
+  },
+  "deleteConfirm": {
+    "message": "Excluir"
+  },
+  "deleteConfirmOne": {
+    "message": "Fechar 1 aba e excluir"
+  },
+  "deleteConfirmMany": {
+    "message": "Fechar $1 abas e excluir"
+  },
+  "deleteOnlyOne": {
+    "message": "Esse é o único workspace — crie outro antes de excluir este."
+  },
+  "createTitle": {
+    "message": "Novo workspace"
+  },
+  "editTitle": {
+    "message": "Editar workspace"
+  },
+  "nameLabel": {
+    "message": "Nome"
+  },
+  "namePlaceholder": {
+    "message": "Ex.: Empresa A"
+  },
+  "iconLabel": {
+    "message": "Ícone"
+  },
+  "iconHint": {
+    "message": "Um emoji ou letra (opcional)"
+  },
+  "colorLabel": {
+    "message": "Cor"
+  },
+  "create": {
+    "message": "Criar"
+  },
+  "save": {
+    "message": "Salvar"
+  },
+  "recentColors": {
+    "message": "Cores recentes"
+  },
+  "colorHex": {
+    "message": "Hexadecimal"
+  },
+  "colorR": {
+    "message": "Vermelho"
+  },
+  "colorG": {
+    "message": "Verde"
+  },
+  "colorB": {
+    "message": "Azul"
+  },
+  "tintLabel": {
+    "message": "Tingir o navegador"
+  },
+  "tintHint": {
+    "message": "Usa a cor do workspace na barra de abas e de ferramentas."
+  },
+  "discardLabel": {
+    "message": "Liberar memória de abas escondidas"
+  },
+  "discardHint": {
+    "message": "Abas paradas há mais tempo que isso são descarregadas e recarregam ao voltar."
+  },
+  "discardNever": {
+    "message": "Nunca"
+  },
+  "minutes": {
+    "message": "Após $1 min"
+  },
+  "onboardingTitle": {
+    "message": "Tudo pronto"
+  },
+  "onboardingBody": {
+    "message": "O Firefox vai avisar que uma extensão está escondendo abas — é assim que a troca de workspace funciona."
+  },
+  "onboardingRestore": {
+    "message": "Para as abas voltarem ao reabrir o navegador, deixe ativado “Abrir janelas e abas anteriores” nas configurações do Firefox."
+  },
+  "importWindowsOne": {
+    "message": "Importar a outra janela como workspace"
+  },
+  "importWindowsMany": {
+    "message": "Importar as outras $1 janelas como workspaces"
+  },
+  "gotIt": {
+    "message": "Entendi"
+  },
+  "windowName": {
+    "message": "Janela $1"
   }
 }
