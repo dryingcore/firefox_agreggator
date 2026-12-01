@@ -10,10 +10,31 @@ use super::Engine;
 /// user switching.
 pub const GRACE_MS: f64 = 1000.0;
 
+#[derive(Debug, Clone, Copy)]
+enum Activation {
+    /// Leave activation to the browser (the switch was caused by an activation).
+    None,
+    /// The target workspace's most recently used tab.
+    MostRecent,
+    Tab(TabId),
+}
+
 impl Engine {
     /// Switches `window` to `ws`. Order: record, show target, activate (or
     /// create), hide previous — so the window never runs out of visible tabs.
     pub(crate) fn switch(&mut self, window: WindowId, ws: &WorkspaceId, activate: bool) -> Vec<Command> {
+        self.switch_with(window, ws, if activate { Activation::MostRecent } else { Activation::None })
+    }
+
+    /// Switches and activates a specific tab of the target workspace.
+    pub(crate) fn switch_activating(&mut self, window: WindowId, ws: &WorkspaceId, tab: Option<TabId>) -> Vec<Command> {
+        match tab {
+            Some(t) => self.switch_with(window, ws, Activation::Tab(t)),
+            None => self.switch(window, ws, true),
+        }
+    }
+
+    fn switch_with(&mut self, window: WindowId, ws: &WorkspaceId, activation: Activation) -> Vec<Command> {
         if !self.s.has_workspace(ws) || self.s.active_by_window.get(&window) == Some(ws) {
             return Vec::new();
         }
@@ -28,13 +49,19 @@ impl Engine {
         }
         if target.is_empty() {
             cmds.push(Command::CreateTab { window_id: window });
-        } else if activate {
-            let best = *target
-                .iter()
-                .max_by(|a, b| self.s.tabs[a].last_accessed.total_cmp(&self.s.tabs[b].last_accessed))
-                .expect("non-empty");
-            self.mark_active(window, best);
-            cmds.push(Command::ActivateTab { tab_id: best });
+        } else {
+            let chosen = match activation {
+                Activation::None => None,
+                Activation::Tab(t) if target.contains(&t) => Some(t),
+                Activation::Tab(_) | Activation::MostRecent => target
+                    .iter()
+                    .copied()
+                    .max_by(|a, b| self.s.tabs[a].last_accessed.total_cmp(&self.s.tabs[b].last_accessed)),
+            };
+            if let Some(best) = chosen {
+                self.mark_active(window, best);
+                cmds.push(Command::ActivateTab { tab_id: best });
+            }
         }
         if let Some(prev) = previous {
             let to_hide: Vec<TabId> =

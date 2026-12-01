@@ -126,6 +126,7 @@ pub enum UiAction {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
+#[allow(clippy::large_enum_variant)] // short-lived messages; boxing buys nothing
 pub enum Command {
     SetWindowWorkspace { window_id: WindowId, workspace_id: WorkspaceId },
     ShowTabs { tab_ids: Vec<TabId> },

@@ -2,6 +2,7 @@
 
 mod init;
 mod tabs;
+mod workspaces;
 
 use std::collections::BTreeSet;
 
@@ -49,7 +50,7 @@ impl Engine {
                 Vec::new()
             }
             Event::WindowRemoved { window_id } => self.on_window_removed(window_id),
-            Event::Tick => Vec::new(),
+            Event::Tick => self.tick(),
             Event::Action { action } => self.on_action(action),
         }
     }
@@ -59,7 +60,17 @@ impl Engine {
             UiAction::Switch { window_id, workspace_id } => self.switch(window_id, &workspace_id, true),
             UiAction::SwitchIndex { window_id, index } => self.switch_index(window_id, index),
             UiAction::SwitchRelative { window_id, delta } => self.switch_relative(window_id, delta),
-            _ => Vec::new(),
+            UiAction::FocusTab { window_id, tab_id } => self.focus_tab(window_id, tab_id),
+            UiAction::Create { window_id, id, name, color, icon } => self.create(window_id, id, &name, color, icon),
+            UiAction::Rename { id, name } => self.rename(&id, &name),
+            UiAction::Recolor { id, color } => self.recolor(&id, color),
+            UiAction::SetIcon { id, icon } => self.set_icon(&id, icon),
+            UiAction::Delete { id } => self.delete(&id),
+            UiAction::Reorder { id, to_index } => self.reorder(&id, to_index),
+            UiAction::MoveTab { tab_id, workspace_id } => self.move_tab(tab_id, &workspace_id),
+            UiAction::ImportWindows { target_window_id, entries } => self.import_windows(target_window_id, entries),
+            UiAction::SetSettings { settings } => self.set_settings(settings),
+            UiAction::DismissOnboarding => self.dismiss_onboarding(),
         }
     }
 
