@@ -4,6 +4,7 @@
 //! it meets WCAG AA (>= 4.58:1) against its background, whatever the input color.
 
 use serde::{Deserialize, Serialize};
+use tsify::Tsify;
 
 use crate::model::Rgb;
 
@@ -13,7 +14,7 @@ const LIGHT_TEXT: Rgb = WHITE;
 const DARK_TEXT: Rgb = BLACK;
 
 /// Keys match `theme.colors` of the Firefox theme API.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Tsify)]
 pub struct ThemeColors {
     pub frame: String,
     pub frame_inactive: String,

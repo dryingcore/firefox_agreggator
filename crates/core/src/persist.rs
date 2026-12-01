@@ -1,12 +1,13 @@
 //! Versioned persisted state (`storage.local["state"]`).
 
 use serde::{Deserialize, Serialize};
+use tsify::Tsify;
 
 use crate::model::{Settings, Workspace};
 
 pub const CURRENT_VERSION: u32 = 1;
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 #[serde(rename_all = "camelCase")]
 pub struct Persisted {
     pub version: u32,

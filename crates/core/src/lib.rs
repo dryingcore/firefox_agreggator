@@ -6,3 +6,4 @@ pub mod theme;
 pub mod view;
 
 pub use engine::Engine;
+pub mod wasm;

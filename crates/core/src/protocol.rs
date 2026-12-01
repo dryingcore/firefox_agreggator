@@ -1,12 +1,13 @@
 //! Messages crossing the Rust ↔ TypeScript boundary.
 
 use serde::{Deserialize, Serialize};
+use tsify::Tsify;
 
 use crate::model::{Rgb, Settings, TabId, TabInfo, WindowId, WorkspaceId};
 use crate::persist::Persisted;
 use crate::theme::ThemeColors;
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 #[serde(rename_all = "camelCase")]
 pub struct TabSnapshot {
     pub id: TabId,
@@ -50,7 +51,7 @@ impl TabSnapshot {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 #[serde(rename_all = "camelCase")]
 pub struct WindowSnapshot {
     pub id: WindowId,
@@ -59,14 +60,14 @@ pub struct WindowSnapshot {
     pub tabs: Vec<TabSnapshot>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 #[serde(rename_all = "camelCase")]
 pub struct Envelope {
     pub now_ms: f64,
     pub event: Event,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 #[serde(rename_all = "camelCase")]
 pub struct ImportEntry {
     pub window_id: WindowId,
@@ -74,10 +75,12 @@ pub struct ImportEntry {
     pub name: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 #[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum Event {
-    Init { persisted: Option<serde_json::Value>, windows: Vec<WindowSnapshot>, fresh_id: WorkspaceId },
+    Init {
+        #[tsify(type = "unknown")]
+        persisted: Option<serde_json::Value>, windows: Vec<WindowSnapshot>, fresh_id: WorkspaceId },
     TabCreated { tab: TabSnapshot },
     TabRemoved { tab_id: TabId, window_id: WindowId, window_closing: bool },
     TabActivated { tab_id: TabId, window_id: WindowId },
@@ -105,16 +108,27 @@ pub enum Event {
     Action { action: UiAction },
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 #[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum UiAction {
     Switch { window_id: WindowId, workspace_id: WorkspaceId },
     SwitchIndex { window_id: WindowId, index: usize },
     SwitchRelative { window_id: WindowId, delta: i32 },
     FocusTab { window_id: WindowId, tab_id: TabId },
-    Create { window_id: WindowId, id: WorkspaceId, name: String, color: Rgb, icon: Option<String> },
+    Create {
+        window_id: WindowId,
+        id: WorkspaceId,
+        name: String,
+        #[tsify(type = "string")]
+        color: Rgb,
+        icon: Option<String>,
+    },
     Rename { id: WorkspaceId, name: String },
-    Recolor { id: WorkspaceId, color: Rgb },
+    Recolor {
+        id: WorkspaceId,
+        #[tsify(type = "string")]
+        color: Rgb,
+    },
     SetIcon { id: WorkspaceId, icon: Option<String> },
     Delete { id: WorkspaceId },
     Reorder { id: WorkspaceId, to_index: usize },
@@ -124,7 +138,7 @@ pub enum UiAction {
     DismissOnboarding,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 #[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
 #[allow(clippy::large_enum_variant)] // short-lived messages; boxing buys nothing
 pub enum Command {
@@ -141,6 +155,9 @@ pub enum Command {
     ResetTheme { window_id: WindowId },
     SetActionIcon { window_id: WindowId, color: String, title: String },
     Persist { state: Persisted },
-    BackupCorrupt { raw: serde_json::Value },
+    BackupCorrupt {
+        #[tsify(type = "unknown")]
+        raw: serde_json::Value,
+    },
     Render,
 }

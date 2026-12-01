@@ -1,10 +1,11 @@
 //! Read model sent to the sidebar.
 
 use serde::{Deserialize, Serialize};
+use tsify::Tsify;
 
 use crate::model::{Settings, TabId, WindowId, WorkspaceId};
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 #[serde(rename_all = "camelCase")]
 pub struct TabView {
     pub id: TabId,
@@ -15,7 +16,7 @@ pub struct TabView {
     pub discarded: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkspaceView {
     pub id: WorkspaceId,
@@ -27,7 +28,7 @@ pub struct WorkspaceView {
     pub tabs: Vec<TabView>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 #[serde(rename_all = "camelCase")]
 pub struct View {
     pub window_id: WindowId,
