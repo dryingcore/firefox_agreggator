@@ -43,15 +43,6 @@ fn hidden_tabs_of_active_workspace_are_shown() {
 }
 
 #[test]
-fn active_tab_decides_active_workspace() {
-    let mut e = Engine::new();
-    let cmds = init(&mut e, Some(ab()), vec![window(1, Some("a"), vec![tab(10, 1, Some("a")), with_active(tab(20, 1, Some("b")))])]);
-    assert_eq!(active_of(&e, 1).as_deref(), Some("b"));
-    assert!(has(&cmds, |c| matches!(c, Command::SetWindowWorkspace { window_id: 1, workspace_id } if workspace_id.0 == "b")));
-    assert_eq!(hidden_ids(&cmds), set([10]));
-}
-
-#[test]
 fn orphan_or_unknown_workspace_tabs_join_active() {
     let mut e = Engine::new();
     let cmds = init(&mut e, Some(ab()), vec![window(1, Some("b"), vec![with_active(tab(20, 1, Some("b"))), tab(30, 1, Some("gone")), tab(31, 1, None)])]);

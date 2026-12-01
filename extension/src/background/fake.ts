@@ -9,6 +9,7 @@ export function fakeBrowser(opts: {
   tabValues?: Record<number, string | undefined>;
   windowValues?: Record<number, string | undefined>;
   failOn?: string[];
+  alarms?: string[];
 } = {}) {
   const calls: Call[] = [];
   const rec =
@@ -43,8 +44,19 @@ export function fakeBrowser(opts: {
       remove: rec("tabs.remove"),
       discard: rec("tabs.discard"),
       move: rec("tabs.move"),
+      get: async (id: number) => {
+        for (const w of opts.windows ?? []) {
+          const t = w.tabs.find((x) => x.id === id);
+          if (t) return { windowId: w.id, ...t };
+        }
+        throw new Error("no tab");
+      },
     },
     theme: { update: rec("theme.update"), reset: rec("theme.reset") },
+    alarms: {
+      get: async (name: string) => (opts.alarms?.includes(name) ? { name, scheduledTime: 0, periodInMinutes: 1 } : undefined),
+      create: rec("alarms.create"),
+    },
     action: { setIcon: rec("action.setIcon"), setTitle: rec("action.setTitle") },
   };
   return { api: api as unknown as BrowserApi, calls };

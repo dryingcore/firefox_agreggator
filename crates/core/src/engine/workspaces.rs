@@ -195,6 +195,7 @@ impl Engine {
                 cmds.push(Command::SetTabWorkspace { tab_id: *id, workspace_id: entry.id.clone() });
             }
             if !ids.is_empty() {
+                self.s.expected_attach.extend(ids.iter().copied());
                 cmds.push(Command::MoveTabsToWindow { tab_ids: ids.clone(), window_id: target });
                 self.set_hidden(&ids, true);
                 cmds.push(Command::HideTabs { tab_ids: ids });

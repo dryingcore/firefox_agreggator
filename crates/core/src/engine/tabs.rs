@@ -132,6 +132,42 @@ impl Engine {
         cmds.extend(self.theme_cmds(window));
     }
 
+    /// `window` just lost a tab of workspace `lost` (closed or dragged away).
+    /// If that emptied the window's workspace, keep the user there: undo a
+    /// fallback switch Firefox already caused, or refill with a new tab and
+    /// ignore the fallback activation that is about to come.
+    fn keep_workspace_after_loss(&mut self, window: WindowId, lost: Option<&WorkspaceId>, cmds: &mut Vec<Command>) {
+        if let Some((prev_ws, at)) = self.s.pending_return.remove(&window) {
+            if lost == Some(&prev_ws) && self.now - at < GRACE_MS && self.tabs_in(window, &prev_ws).is_empty() {
+                self.s.suppress_switch_until.insert(window, self.now + GRACE_MS);
+                cmds.extend(self.switch(window, &prev_ws, false));
+                return;
+            }
+        }
+        let Some(active) = self.s.active_by_window.get(&window).cloned() else { return };
+        if lost == Some(&active) && self.tabs_in(window, &active).is_empty() {
+            self.s.suppress_switch_until.insert(window, self.now + GRACE_MS);
+            cmds.push(Command::CreateTab { window_id: window });
+        }
+    }
+
+    /// Hides visible tabs of other workspaces left in `window` (e.g. a tab
+    /// Firefox selected as fallback while the event page was asleep).
+    fn hide_strays(&mut self, window: WindowId, keep: TabId, cmds: &mut Vec<Command>) {
+        let Some(active) = self.s.active_by_window.get(&window) else { return };
+        let strays: Vec<TabId> = self
+            .s
+            .tabs
+            .values()
+            .filter(|t| t.window_id == window && t.id != keep && !t.pinned && !t.hidden && t.workspace.as_ref() != Some(active))
+            .map(|t| t.id)
+            .collect();
+        if !strays.is_empty() {
+            self.set_hidden(&strays, true);
+            cmds.push(Command::HideTabs { tab_ids: strays });
+        }
+    }
+
     pub(crate) fn on_tab_created(&mut self, snap: TabSnapshot) -> Vec<Command> {
         let mut cmds = Vec::new();
         let window = snap.window_id;
@@ -179,6 +215,7 @@ impl Engine {
             cmds.push(Command::HideTabs { tab_ids: vec![id] });
         } else if active {
             self.mark_active(window, id);
+            self.hide_strays(window, id, &mut cmds);
         }
         cmds.push(Command::Render);
         cmds
@@ -190,27 +227,10 @@ impl Engine {
             return vec![Command::Render];
         }
         let mut cmds = Vec::new();
-
-        // Activation-before-removal order: Firefox activated a foreign tab
-        // because the user closed the last tab of the workspace. Undo that switch.
-        if let Some((prev_ws, at)) = self.s.pending_return.remove(&window) {
-            if t.workspace.as_ref() == Some(&prev_ws)
-                && self.now - at < GRACE_MS
-                && self.tabs_in(window, &prev_ws).is_empty()
-            {
-                self.s.suppress_switch_until.insert(window, self.now + GRACE_MS);
-                cmds.extend(self.switch(window, &prev_ws, false));
-                return cmds;
-            }
+        self.keep_workspace_after_loss(window, t.workspace.as_ref(), &mut cmds);
+        if !matches!(cmds.last(), Some(Command::Render)) {
+            cmds.push(Command::Render);
         }
-
-        if let Some(active) = self.s.active_by_window.get(&window).cloned() {
-            if t.workspace.as_ref() == Some(&active) && self.tabs_in(window, &active).is_empty() {
-                self.s.suppress_switch_until.insert(window, self.now + GRACE_MS);
-                cmds.push(Command::CreateTab { window_id: window });
-            }
-        }
-        cmds.push(Command::Render);
         cmds
     }
 
@@ -234,7 +254,10 @@ impl Engine {
             }
             _ => {
                 self.mark_active(window, tab);
-                vec![Command::Render]
+                let mut cmds = Vec::new();
+                self.hide_strays(window, tab, &mut cmds);
+                cmds.push(Command::Render);
+                cmds
             }
         }
     }
@@ -287,6 +310,10 @@ impl Engine {
     }
 
     pub(crate) fn on_tab_attached(&mut self, tab: TabId, window: WindowId) -> Vec<Command> {
+        if self.s.expected_attach.remove(&tab) {
+            // Echo of our own tabs.move (window import): state is already right.
+            return Vec::new();
+        }
         let Some(t) = self.s.tabs.get_mut(&tab) else { return Vec::new() };
         let old_window = std::mem::replace(&mut t.window_id, window);
         let (pinned, tab_ws, was_hidden) = (t.pinned, t.workspace.clone(), t.hidden);
@@ -306,12 +333,10 @@ impl Engine {
             cmds.push(Command::ShowTabs { tab_ids: vec![tab] });
         }
 
-        // The old window may have lost its last visible tab of its workspace.
+        // The old window may have lost the last tab of its workspace.
         let old_has_tabs = self.s.tabs.values().any(|t| t.window_id == old_window);
-        if let Some(old_ws) = self.s.active_by_window.get(&old_window).cloned() {
-            if old_has_tabs && self.tabs_in(old_window, &old_ws).is_empty() {
-                cmds.push(Command::CreateTab { window_id: old_window });
-            }
+        if old_window != window && old_has_tabs {
+            self.keep_workspace_after_loss(old_window, tab_ws.as_ref(), &mut cmds);
         }
         cmds.push(Command::Render);
         cmds

@@ -1,6 +1,6 @@
 //! Domain model: workspaces, tabs and the engine state.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -122,6 +122,8 @@ pub struct State {
     /// workspace; lets a quickly following removal of that workspace's last
     /// tab undo the switch (see engine::tabs).
     pub pending_return: BTreeMap<WindowId, (WorkspaceId, f64)>,
+    /// Tabs we moved ourselves (window import); their onAttached is an echo.
+    pub expected_attach: BTreeSet<TabId>,
 }
 
 impl State {

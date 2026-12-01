@@ -4,10 +4,12 @@
  * the core state is rebuilt from the browser by an Init on every start.
  */
 import initWasm, { Core } from "../core-pkg/workspaces_core.js";
+import { DISCARD_ALARM, ensureDiscardAlarm } from "./alarms";
 import { execute, type ExecCtx } from "./executor";
 import { dotImageData } from "./icon";
 import { MENU_PREFIX, syncMenus } from "./menus";
 import { createQueue } from "./queue";
+import { scheduleRestoreCheck } from "./restoreCheck";
 import { buildInit, tabSnapshot } from "./snapshot";
 import type { CoreEvent, UiAction } from "./types";
 
@@ -37,7 +39,7 @@ async function start(): Promise<void> {
   const cmds = core.handle(env);
   await execute(cmds, ctx);
   console.info(`[workspaces] ready: ${core.view(-1).workspaces.length} workspace(s), ${cmds.length} startup command(s)`);
-  void api.alarms.create("discard-tick", { periodInMinutes: 1 });
+  await ensureDiscardAlarm(api);
 }
 
 const ready = enqueue(start).catch((e) => console.error("[workspaces] init failed", e));
@@ -62,7 +64,20 @@ async function focusedWindowId(): Promise<number | undefined> {
 
 // ---- browser events -------------------------------------------------------
 
-api.tabs.onCreated.addListener((tab) => dispatch(async () => ({ type: "tabCreated", tab: await tabSnapshot(api, tab) })));
+api.tabs.onCreated.addListener((tab) =>
+  dispatch(async () => {
+    const snap = await tabSnapshot(api, tab);
+    if (!snap.workspace && !snap.pinned) {
+      // Our own SetTabWorkspace makes this a no-op; a value restored later moves the tab back.
+      scheduleRestoreCheck(api, snap.id, (workspaceId, { active, windowId }) => {
+        action({ type: "moveTab", tabId: snap.id, workspaceId });
+        // A reopened tab the user is looking at: follow it instead of letting it vanish.
+        if (active) action({ type: "focusTab", windowId, tabId: snap.id });
+      });
+    }
+    return { type: "tabCreated", tab: snap };
+  }),
+);
 
 api.tabs.onRemoved.addListener((tabId, info) =>
   dispatch(() => ({ type: "tabRemoved", tabId, windowId: info.windowId, windowClosing: info.isWindowClosing })),
@@ -95,7 +110,7 @@ api.windows.onFocusChanged.addListener((windowId) => {
 api.windows.onRemoved.addListener((windowId) => dispatch(() => ({ type: "windowRemoved", windowId })));
 
 api.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === "discard-tick") dispatch(() => ({ type: "tick" }));
+  if (alarm.name === DISCARD_ALARM) dispatch(() => ({ type: "tick" }));
 });
 
 // ---- user entry points ----------------------------------------------------
