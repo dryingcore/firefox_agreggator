@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": { "config": "", "css": "src/sidebar/index.css", "baseColor": "neutral", "cssVariables": true, "prefix": "" },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@/sidebar/components",
+    "utils": "@/sidebar/lib/utils",
+    "ui": "@/sidebar/components/ui",
+    "lib": "@/sidebar/lib",
+    "hooks": "@/sidebar/hooks"
+  }
+}

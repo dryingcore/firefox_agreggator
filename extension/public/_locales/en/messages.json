@@ -43,5 +43,26 @@
   },
   "cmdWorkspace9": {
     "message": "Go to workspace 9"
+  },
+  "panelTitle": {
+    "message": "Workspaces"
+  },
+  "showTabs": {
+    "message": "Show tabs of $1"
+  },
+  "hideTabs": {
+    "message": "Hide tabs of $1"
+  },
+  "tabDiscarded": {
+    "message": "Unloaded from memory"
+  },
+  "newWorkspace": {
+    "message": "New workspace"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "loading": {
+    "message": "Loading…"
   }
 }

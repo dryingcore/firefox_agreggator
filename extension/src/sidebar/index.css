@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Tokens tuned to sit next to Firefox's own chrome (Proton / Acorn palette). */
+:root {
+  color-scheme: light dark;
+  --radius: 0.5rem;
+  --background: #f9f9fb;
+  --foreground: #15141a;
+  --muted: #f0f0f4;
+  --muted-foreground: #5b5b66;
+  --accent: #e0e0e6;
+  --accent-foreground: #15141a;
+  --popover: #ffffff;
+  --popover-foreground: #15141a;
+  --primary: #0061e0;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f0f4;
+  --secondary-foreground: #15141a;
+  --destructive: #d7264c;
+  --destructive-foreground: #ffffff;
+  --border: #cfcfd8;
+  --input: #cfcfd8;
+  --ring: #0061e0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1c1b22;
+    --foreground: #fbfbfe;
+    --muted: #2b2a33;
+    --muted-foreground: #bfbfc9;
+    --accent: #3a3944;
+    --accent-foreground: #fbfbfe;
+    --popover: #2b2a33;
+    --popover-foreground: #fbfbfe;
+    --primary: #00ddff;
+    --primary-foreground: #15141a;
+    --secondary: #2b2a33;
+    --secondary-foreground: #fbfbfe;
+    --destructive: #ff848b;
+    --destructive-foreground: #15141a;
+    --border: #52525e;
+    --input: #52525e;
+    --ring: #00ddff;
+  }
+}
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Ubuntu, Cantarell, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 13px;
+    margin: 0;
+    overflow: hidden;
+    user-select: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
