@@ -1,22 +1,22 @@
 # Workspaces para Firefox
 
 Workspaces numa única janela do Firefox. Cada workspace guarda as próprias abas; um
-clique (ou `Ctrl+Alt+1…4`) troca de contexto, e as abas dos outros workspaces ficam
-**escondidas, não fechadas** — rolagem, formulários e histórico continuam onde você deixou.
-O navegador inteiro é tingido com a cor do workspace ativo, para você saber onde está
-sem precisar ler nada.
+clique no botão da barra (ou `Ctrl+Alt+1…4`) troca de contexto, e as abas dos outros
+workspaces ficam **escondidas, não fechadas** — rolagem, formulários e histórico continuam
+onde você deixou. O botão mostra a cor e a inicial do workspace atual; o tema do Firefox
+nunca é alterado.
 
 <p align="center">
-  <img src="docs/images/light-main.png" width="240" alt="Painel no tema claro" />
-  <img src="docs/images/dark-main.png" width="240" alt="Painel no tema escuro" />
-  <img src="docs/images/dark-editor.png" width="240" alt="Editor com seletor de cor RGB" />
+  <img src="docs/images/light-list.png" width="260" alt="Painel no tema claro" />
+  <img src="docs/images/dark-list.png" width="260" alt="Painel no tema escuro" />
+  <img src="docs/images/dark-editor.png" width="260" alt="Editor com a paleta de cores" />
 </p>
 
 ## O que faz
 
-- Vários workspaces numa janela, com nome, ícone e **cor RGB livre**.
-- Troca pelo painel lateral, por atalhos ou pelo próximo/anterior (`Ctrl+Alt+PageDown/PageUp`).
-- Tingimento do Firefox (barra de abas, barra de ferramentas, barra lateral) com contraste WCAG AA garantido para qualquer cor.
+- Vários workspaces numa janela, com nome, ícone e uma cor de uma **paleta de 12 tons**.
+- Painel suspenso no botão da barra (`Ctrl+Alt+W`), no estilo dos painéis do Firefox; troca também por atalhos e próximo/anterior (`Ctrl+Alt+PageDown/PageUp`). Os atalhos reais aparecem no rodapé e na dica do botão.
+- Não mexe no tema do navegador: funciona com qualquer tema.
 - Persistência total: workspaces sobrevivem ao reinício do navegador, mesmo vazios.
 - Abas escondidas e ociosas são descarregadas da memória (tempo configurável).
 - Mover abas entre workspaces arrastando no painel ou pelo menu de contexto da aba.
@@ -32,25 +32,25 @@ Núcleo funcional, casca imperativa:
 │  main.ts ─ eventos do browser ─▶ core.wasm (Rust)                         │
 │     ▲        (aba criada, ativada,       │  estado + regras               │
 │     │         fechada, comando…)         │  devolve Command[]             │
-│     └──────── executor.ts ◀──────────────┘  (show/hide/discard/tema/…)    │
+│     └──────── executor.ts ◀──────────────┘  (show/hide/discard/ícone/…)   │
 └────────────────────────────────▲─────────────────────────────────────────┘
                                  │ runtime.Port (View ⇄ UiAction)
                     ┌────────────┴────────────┐
-                    │  Painel lateral (React)  │
+                    │ Painel suspenso (React)  │
                     │  shadcn/ui · Tailwind 4  │
                     └─────────────────────────┘
 ```
 
 - **`crates/core`** — Rust compilado para WebAssembly. Recebe `Envelope { nowMs, event }` e
   devolve uma lista ordenada de `Command`. Não chama o navegador, então toda a lógica
-  (troca, reconciliação no início, paleta de cores, persistência versionada, descarte)
+  (troca, reconciliação no início, recuperação de estado corrompido, persistência, descarte)
   é testada com `cargo test`. Os tipos TypeScript são gerados a partir dos tipos Rust
   (`tsify`), então a fronteira Rust ↔ TS é checada pelo compilador.
 - **`extension/src/background`** — casca fina em TypeScript: transforma eventos `browser.*`
   em `Event`, executa os `Command` em ordem numa fila serial e reconstrói o estado a cada
   vez que o event page do MV3 acorda.
-- **`extension/src/sidebar`** — React 19 + shadcn/ui (Radix) + Tailwind 4, `react-colorful`
-  e `dnd-kit`. Só renderiza a `View` e envia `UiAction`.
+- **`extension/src/panel`** — popup do botão da barra: React 19 + shadcn/ui (Radix) +
+  Tailwind 4 e `dnd-kit`. Só renderiza a `View` e envia `UiAction`.
 
 ## Desenvolvimento
 
@@ -90,5 +90,5 @@ Notes:
   `dangerouslySetInnerHTML` handler. The add-on never uses `dangerouslySetInnerHTML`.
 - The add-on collects no data (`data_collection_permissions: none`) and makes no network requests.
 - Permissions: `tabs`/`tabHide` (show and hide tabs per workspace), `sessions` (remember each
-  tab's workspace across restarts), `storage` (workspace list and settings), `theme` (tint the
-  browser), `menus` (tab context menu), `alarms` (periodic unloading of idle hidden tabs).
+  tab's workspace across restarts), `storage` (workspace list and settings), `menus` (tab
+  context menu), `alarms` (periodic unloading of idle hidden tabs).
