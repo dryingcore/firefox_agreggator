@@ -15,9 +15,11 @@ export interface WorkspaceItemProps {
   actions?: ReactNode;
   /** A dragged tab is hovering this workspace. */
   isDropTarget?: boolean;
+  /** Called after switching or focusing a tab (the popup closes itself). */
+  onNavigate?: () => void;
 }
 
-export function WorkspaceItem({ ws, windowId, send, actions, isDropTarget }: WorkspaceItemProps) {
+export function WorkspaceItem({ ws, windowId, send, actions, isDropTarget, onNavigate }: WorkspaceItemProps) {
   const [expanded, setExpanded] = useState(ws.isActive);
   const style = { "--ws-color": ws.color } as CSSProperties;
 
@@ -38,7 +40,10 @@ export function WorkspaceItem({ ws, windowId, send, actions, isDropTarget }: Wor
         <button
           type="button"
           aria-current={ws.isActive ? "true" : undefined}
-          onClick={() => send({ type: "switch", windowId, workspaceId: ws.id })}
+          onClick={() => {
+            send({ type: "switch", windowId, workspaceId: ws.id });
+            onNavigate?.();
+          }}
           className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md pl-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <WorkspaceBadge ws={ws} />
@@ -63,7 +68,10 @@ export function WorkspaceItem({ ws, windowId, send, actions, isDropTarget }: Wor
       <CollapsibleContent className="data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0">
         <div className="mx-1.5 py-0.5">
           {ws.tabs.map((tab) => (
-            <TabRow key={tab.id} tab={tab} onFocus={() => send({ type: "focusTab", windowId, tabId: tab.id })} />
+            <TabRow key={tab.id} tab={tab} onFocus={() => {
+                send({ type: "focusTab", windowId, tabId: tab.id });
+                onNavigate?.();
+              }} />
           ))}
         </div>
       </CollapsibleContent>

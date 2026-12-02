@@ -75,16 +75,15 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Toolbar popup: fixed width, height follows content (Firefox caps it at 600px). */
   html,
-  body,
-  #root {
-    height: 100%;
+  body {
+    width: 320px;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-size: 13px;
     margin: 0;
-    overflow: hidden;
     user-select: none;
   }
 }

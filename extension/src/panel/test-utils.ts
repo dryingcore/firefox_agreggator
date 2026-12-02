@@ -14,7 +14,7 @@ export function view(over: Partial<View> = {}): View {
     activeId: "a",
     firstRun: false,
     otherWindowCount: 0,
-    settings: { tintEnabled: true, discardAfterMinutes: 15 },
+    settings: { discardAfterMinutes: 15 },
     workspaces: [ws({ isActive: true })],
     ...over,
   };

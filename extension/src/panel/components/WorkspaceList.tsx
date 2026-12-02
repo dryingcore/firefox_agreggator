@@ -49,9 +49,10 @@ export interface WorkspaceListProps {
   send: (a: UiAction) => void;
   onEdit: (ws: WorkspaceView) => void;
   onDelete: (ws: WorkspaceView) => void;
+  onNavigate?: () => void;
 }
 
-export function WorkspaceList({ view, send, onEdit, onDelete }: WorkspaceListProps) {
+export function WorkspaceList({ view, send, onEdit, onDelete, onNavigate }: WorkspaceListProps) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const [dragging, setDragging] = useState<DragData | null>(null);
   const ids = view.workspaces.map((w) => `ws:${w.id}`);
@@ -87,6 +88,7 @@ export function WorkspaceList({ view, send, onEdit, onDelete }: WorkspaceListPro
                   windowId={view.windowId}
                   send={send}
                   isDropTarget={isTabOver}
+                  onNavigate={onNavigate}
                   actions={<WorkspaceMenu name={ws.name} onEdit={() => onEdit(ws)} onDelete={() => onDelete(ws)} />}
                 />
               )}

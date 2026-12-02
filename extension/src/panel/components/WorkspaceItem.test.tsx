@@ -43,3 +43,12 @@ test("the active workspace starts expanded", () => {
   render(<WorkspaceItem ws={ws({ isActive: true, tabCount: 1, tabs: [tabView(10, { title: "Grafana" })] })} windowId={1} send={vi.fn()} />);
   expect(screen.getByText("Grafana")).toBeInTheDocument();
 });
+
+test("navigating calls onNavigate after sending", async () => {
+  const send = vi.fn();
+  const onNavigate = vi.fn();
+  render(<WorkspaceItem ws={ws({ isActive: true, tabCount: 1, tabs: [tabView(10, { title: "Grafana" })] })} windowId={1} send={send} onNavigate={onNavigate} />);
+  await userEvent.click(screen.getByText("Grafana"));
+  expect(send).toHaveBeenCalledWith({ type: "focusTab", windowId: 1, tabId: 10 });
+  expect(onNavigate).toHaveBeenCalledOnce();
+});

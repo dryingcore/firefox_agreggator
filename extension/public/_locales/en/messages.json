@@ -122,27 +122,6 @@
   "save": {
     "message": "Save"
   },
-  "recentColors": {
-    "message": "Recent colors"
-  },
-  "colorHex": {
-    "message": "Hexadecimal"
-  },
-  "colorR": {
-    "message": "Red"
-  },
-  "colorG": {
-    "message": "Green"
-  },
-  "colorB": {
-    "message": "Blue"
-  },
-  "tintLabel": {
-    "message": "Tint the browser"
-  },
-  "tintHint": {
-    "message": "Uses the workspace color on the tab strip and toolbar."
-  },
   "discardLabel": {
     "message": "Free memory of hidden tabs"
   },
@@ -178,5 +157,53 @@
   },
   "cmdOpenPanel": {
     "message": "Open the workspaces panel"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "footerOpen": {
+    "message": "opens this panel"
+  },
+  "footerSwitch": {
+    "message": "switches workspace"
+  },
+  "colorBlue": {
+    "message": "Blue"
+  },
+  "colorCyan": {
+    "message": "Cyan"
+  },
+  "colorGreen": {
+    "message": "Green"
+  },
+  "colorOlive": {
+    "message": "Olive"
+  },
+  "colorAmber": {
+    "message": "Amber"
+  },
+  "colorOrange": {
+    "message": "Orange"
+  },
+  "colorRed": {
+    "message": "Red"
+  },
+  "colorPink": {
+    "message": "Pink"
+  },
+  "colorPurple": {
+    "message": "Purple"
+  },
+  "colorIndigo": {
+    "message": "Indigo"
+  },
+  "colorGray": {
+    "message": "Gray"
+  },
+  "colorBrown": {
+    "message": "Brown"
   }
 }

@@ -122,27 +122,6 @@
   "save": {
     "message": "Salvar"
   },
-  "recentColors": {
-    "message": "Cores recentes"
-  },
-  "colorHex": {
-    "message": "Hexadecimal"
-  },
-  "colorR": {
-    "message": "Vermelho"
-  },
-  "colorG": {
-    "message": "Verde"
-  },
-  "colorB": {
-    "message": "Azul"
-  },
-  "tintLabel": {
-    "message": "Tingir o navegador"
-  },
-  "tintHint": {
-    "message": "Usa a cor do workspace na barra de abas e de ferramentas."
-  },
   "discardLabel": {
     "message": "Liberar memória de abas escondidas"
   },
@@ -178,5 +157,53 @@
   },
   "cmdOpenPanel": {
     "message": "Abrir o painel de workspaces"
+  },
+  "back": {
+    "message": "Voltar"
+  },
+  "settingsTitle": {
+    "message": "Configurações"
+  },
+  "footerOpen": {
+    "message": "abre este painel"
+  },
+  "footerSwitch": {
+    "message": "troca de workspace"
+  },
+  "colorBlue": {
+    "message": "Azul"
+  },
+  "colorCyan": {
+    "message": "Ciano"
+  },
+  "colorGreen": {
+    "message": "Verde"
+  },
+  "colorOlive": {
+    "message": "Oliva"
+  },
+  "colorAmber": {
+    "message": "Âmbar"
+  },
+  "colorOrange": {
+    "message": "Laranja"
+  },
+  "colorRed": {
+    "message": "Vermelho"
+  },
+  "colorPink": {
+    "message": "Rosa"
+  },
+  "colorPurple": {
+    "message": "Roxo"
+  },
+  "colorIndigo": {
+    "message": "Índigo"
+  },
+  "colorGray": {
+    "message": "Cinza"
+  },
+  "colorBrown": {
+    "message": "Marrom"
   }
 }
