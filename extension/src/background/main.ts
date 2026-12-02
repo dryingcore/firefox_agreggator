@@ -6,7 +6,7 @@
 import initWasm, { Core } from "../core-pkg/workspaces_core.js";
 import { DISCARD_ALARM, ensureDiscardAlarm } from "./alarms";
 import { execute, type ExecCtx } from "./executor";
-import { dotImageData } from "./icon";
+import { badgeImageData } from "./icon";
 import { MENU_PREFIX, syncMenus } from "./menus";
 import { createQueue } from "./queue";
 import { scheduleRestoreCheck } from "./restoreCheck";
@@ -17,11 +17,18 @@ const api = browser;
 const enqueue = createQueue();
 const ports = new Map<browser.runtime.Port, number>();
 let core: Core | undefined;
+let panelShortcut: string | undefined;
+
+async function loadShortcut(): Promise<void> {
+  const all = await api.commands.getAll();
+  panelShortcut = all.find((c) => c.name === "_execute_action")?.shortcut || undefined;
+}
 
 const ctx: ExecCtx = {
   api,
   now: () => Date.now(),
-  drawIcon: dotImageData,
+  drawIcon: badgeImageData,
+  shortcut: () => panelShortcut,
   render() {
     if (!core) return;
     for (const [port, windowId] of ports) {
@@ -34,6 +41,7 @@ const ctx: ExecCtx = {
 
 async function start(): Promise<void> {
   await initWasm();
+  await loadShortcut().catch(() => undefined);
   core = new Core();
   const env = await buildInit(api, crypto.randomUUID(), Date.now());
   const cmds = core.handle(env);
@@ -115,10 +123,8 @@ api.alarms.onAlarm.addListener((alarm) => {
 
 // ---- user entry points ----------------------------------------------------
 
-api.action.onClicked.addListener(() => {
-  // Must run synchronously inside the user gesture.
-  void api.sidebarAction.toggle();
-});
+// Keep the shortcut shown in the button tooltip in sync with user remapping.
+api.commands.onChanged?.addListener(() => void loadShortcut());
 
 api.commands.onCommand.addListener(async (name) => {
   const windowId = await focusedWindowId();
@@ -137,7 +143,7 @@ api.menus.onClicked.addListener((info, tab) => {
 });
 
 api.runtime.onConnect.addListener((port) => {
-  const m = /^sidebar:(-?\d+)$/.exec(port.name);
+  const m = /^panel:(-?\d+)$/.exec(port.name);
   if (!m) return;
   ports.set(port, Number(m[1]));
   port.onDisconnect.addListener(() => ports.delete(port));

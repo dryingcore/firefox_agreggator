@@ -1,9 +1,9 @@
 import * as React from "react"
-import { cn } from "@/sidebar/lib/utils"
+import { cn } from "@/panel/lib/utils"
 import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
-import { Button } from "@/sidebar/components/ui/button"
+import { Button } from "@/panel/components/ui/button"
 
 function Dialog({
   ...props

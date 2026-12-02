@@ -18,7 +18,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         background: resolve(import.meta.dirname, "src/background/main.ts"),
-        sidebar: resolve(import.meta.dirname, "src/sidebar/index.html"),
+        panel: resolve(import.meta.dirname, "src/panel/index.html"),
       },
       output: {
         entryFileNames: (chunk) => (chunk.name === "background" ? "background.js" : "assets/[name]-[hash].js"),

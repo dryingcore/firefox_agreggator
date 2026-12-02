@@ -1,8 +1,8 @@
 import * as React from "react"
-import { cn } from "@/sidebar/lib/utils"
+import { cn } from "@/panel/lib/utils"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 
-import { Button } from "@/sidebar/components/ui/button"
+import { Button } from "@/panel/components/ui/button"
 
 function AlertDialog({
   ...props

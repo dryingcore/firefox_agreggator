@@ -3,13 +3,13 @@
   "style": "new-york",
   "rsc": false,
   "tsx": true,
-  "tailwind": { "config": "", "css": "src/sidebar/index.css", "baseColor": "neutral", "cssVariables": true, "prefix": "" },
+  "tailwind": { "config": "", "css": "src/panel/index.css", "baseColor": "neutral", "cssVariables": true, "prefix": "" },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@/sidebar/components",
-    "utils": "@/sidebar/lib/utils",
-    "ui": "@/sidebar/components/ui",
-    "lib": "@/sidebar/lib",
-    "hooks": "@/sidebar/hooks"
+    "components": "@/panel/components",
+    "utils": "@/panel/lib/utils",
+    "ui": "@/panel/components/ui",
+    "lib": "@/panel/lib",
+    "hooks": "@/panel/hooks"
   }
 }

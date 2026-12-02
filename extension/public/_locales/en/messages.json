@@ -8,9 +8,6 @@
   "menuMoveTo": {
     "message": "Move to workspace"
   },
-  "cmdToggleSidebar": {
-    "message": "Toggle the workspaces panel"
-  },
   "cmdNext": {
     "message": "Next workspace"
   },
@@ -178,5 +175,8 @@
   },
   "windowName": {
     "message": "Window $1"
+  },
+  "cmdOpenPanel": {
+    "message": "Open the workspaces panel"
   }
 }

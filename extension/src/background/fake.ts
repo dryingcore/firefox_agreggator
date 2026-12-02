@@ -52,7 +52,6 @@ export function fakeBrowser(opts: {
         throw new Error("no tab");
       },
     },
-    theme: { update: rec("theme.update"), reset: rec("theme.reset") },
     alarms: {
       get: async (name: string) => (opts.alarms?.includes(name) ? { name, scheduledTime: 0, periodInMinutes: 1 } : undefined),
       create: rec("alarms.create"),

@@ -14,7 +14,7 @@ export function useCoreView() {
   useEffect(() => {
     let closed = false;
     const connect = (id: number) => {
-      const port = browser.runtime.connect({ name: `sidebar:${id}` });
+      const port = browser.runtime.connect({ name: `panel:${id}` });
       portRef.current = port;
       port.onMessage.addListener((msg) => {
         const m = msg as { type?: string; view?: View };

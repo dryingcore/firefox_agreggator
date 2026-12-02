@@ -1,5 +1,5 @@
 import * as React from "react"
-import { cn } from "@/sidebar/lib/utils"
+import { cn } from "@/panel/lib/utils"
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 

@@ -24,7 +24,6 @@
     "tabHide",
     "sessions",
     "storage",
-    "theme",
     "menus",
     "alarms"
   ],
@@ -39,20 +38,16 @@
   },
   "action": {
     "default_icon": "icons/icon.svg",
-    "default_title": "__MSG_extName__"
-  },
-  "sidebar_action": {
-    "default_panel": "src/sidebar/index.html",
     "default_title": "__MSG_extName__",
-    "default_icon": "icons/icon.svg",
-    "open_at_install": true
+    "default_popup": "src/panel/index.html",
+    "default_area": "navbar"
   },
   "commands": {
-    "_execute_sidebar_action": {
+    "_execute_action": {
       "suggested_key": {
         "default": "Ctrl+Alt+W"
       },
-      "description": "__MSG_cmdToggleSidebar__"
+      "description": "__MSG_cmdOpenPanel__"
     },
     "ws-1": {
       "suggested_key": {

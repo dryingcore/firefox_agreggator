@@ -8,9 +8,6 @@
   "menuMoveTo": {
     "message": "Mover para workspace"
   },
-  "cmdToggleSidebar": {
-    "message": "Abrir/fechar o painel de workspaces"
-  },
   "cmdNext": {
     "message": "Próximo workspace"
   },
@@ -178,5 +175,8 @@
   },
   "windowName": {
     "message": "Janela $1"
+  },
+  "cmdOpenPanel": {
+    "message": "Abrir o painel de workspaces"
   }
 }

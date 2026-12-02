@@ -5,8 +5,8 @@ import type { Command } from "./types";
 
 function ctx(api: ExecCtx["api"]) {
   const render = vi.fn();
-  const drawIcon = vi.fn((color: string, size: number) => ({ color, size }) as unknown as ImageData);
-  return { api, render, now: () => 777, drawIcon } satisfies ExecCtx;
+  const drawIcon = vi.fn((color: string, label: string, size: number) => ({ color, label, size }) as unknown as ImageData);
+  return { api, render, now: () => 777, drawIcon, shortcut: () => "Ctrl+Alt+W" } satisfies ExecCtx;
 }
 
 test("execute preserves order and awaits each call", async () => {
@@ -26,7 +26,7 @@ test("execute keeps going when a command throws", async () => {
   await execute(
     [
       { type: "hideTabs", tabIds: [1] },
-      { type: "persist", state: { version: 1, workspaces: [], settings: { tintEnabled: true, discardAfterMinutes: 15 }, onboardingDone: true } },
+      { type: "persist", state: { version: 1, workspaces: [], settings: { discardAfterMinutes: 15 }, onboardingDone: true } },
     ],
     ctx(api),
   );
@@ -38,8 +38,7 @@ test("execute keeps going when a command throws", async () => {
 test("execute maps every command", async () => {
   const { api, calls } = fakeBrowser();
   const c = ctx(api);
-  const colors = { frame: "#000000" } as never;
-  const persisted = { version: 1, workspaces: [], settings: { tintEnabled: true, discardAfterMinutes: 15 }, onboardingDone: false };
+  const persisted = { version: 1, workspaces: [], settings: { discardAfterMinutes: 15 }, onboardingDone: false };
   await execute(
     [
       { type: "setWindowWorkspace", windowId: 1, workspaceId: "a" },
@@ -51,9 +50,7 @@ test("execute maps every command", async () => {
       { type: "discardTabs", tabIds: [6] },
       { type: "moveTabsToWindow", tabIds: [7, 8], windowId: 2 },
       { type: "setTabWorkspace", tabId: 9, workspaceId: "b" },
-      { type: "applyTheme", windowId: 1, colors },
-      { type: "resetTheme", windowId: 2 },
-      { type: "setActionIcon", windowId: 1, color: "#ff0000", title: "A" },
+      { type: "setActionIcon", windowId: 1, color: "#ff0000", label: "A", title: "Empresa A" },
       { type: "persist", state: persisted },
       { type: "backupCorrupt", raw: "junk" },
       { type: "render" },
@@ -70,10 +67,11 @@ test("execute maps every command", async () => {
     ["tabs.discard", [6]],
     ["tabs.move", [7, 8], { windowId: 2, index: -1 }],
     ["sessions.setTabValue", 9, "workspaceId", "b"],
-    ["theme.update", 1, { colors }],
-    ["theme.reset", 2],
-    ["action.setIcon", { windowId: 1, imageData: { 16: { color: "#ff0000", size: 16 }, 32: { color: "#ff0000", size: 32 } } }],
-    ["action.setTitle", { windowId: 1, title: "A" }],
+    [
+      "action.setIcon",
+      { windowId: 1, imageData: { 16: { color: "#ff0000", label: "A", size: 16 }, 32: { color: "#ff0000", label: "A", size: 32 } } },
+    ],
+    ["action.setTitle", { windowId: 1, title: "Workspaces: Empresa A (Ctrl+Alt+W)" }],
     ["storage.local.set", { state: persisted }],
     ["storage.local.set", { "backup-777": "junk" }],
   ]);

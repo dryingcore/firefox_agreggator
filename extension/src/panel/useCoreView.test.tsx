@@ -31,7 +31,7 @@ test("connects with the window id, exposes the view and sends actions", async ()
     runtime: { connect },
   };
   const { result } = renderHook(() => useCoreView());
-  await waitFor(() => expect(connect).toHaveBeenCalledWith({ name: "sidebar:7" }));
+  await waitFor(() => expect(connect).toHaveBeenCalledWith({ name: "panel:7" }));
   expect(result.current.view).toBeNull();
   act(() => port.emit({ type: "view", view: view({ windowId: 7 }) }));
   expect(result.current.view?.windowId).toBe(7);
