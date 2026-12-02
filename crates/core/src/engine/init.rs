@@ -143,7 +143,7 @@ impl Engine {
             if !to_hide.is_empty() {
                 cmds.push(Command::HideTabs { tab_ids: to_hide });
             }
-            cmds.extend(self.theme_cmds(wid));
+            cmds.extend(self.icon_cmds(wid));
         }
 
         if must_persist {

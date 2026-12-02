@@ -9,7 +9,6 @@ use std::collections::BTreeSet;
 use crate::model::{Rgb, State, TabId, WindowId, WorkspaceId};
 use crate::persist::{Persisted, CURRENT_VERSION};
 use crate::protocol::{Command, Envelope, Event, UiAction};
-use crate::theme::palette;
 use crate::view::{TabView, View, WorkspaceView};
 
 pub const DEFAULT_NAME: &str = "Pessoal";
@@ -131,17 +130,17 @@ impl Engine {
             .collect()
     }
 
-    /// Theme + toolbar icon for the window's active workspace.
-    pub(crate) fn theme_cmds(&self, window: WindowId) -> Vec<Command> {
+    /// Toolbar button for the window's active workspace. The extension never
+    /// touches the browser theme.
+    pub(crate) fn icon_cmds(&self, window: WindowId) -> Vec<Command> {
         let Some(ws) = self.s.active_by_window.get(&window).and_then(|id| self.s.workspace(id)) else {
             return Vec::new();
         };
-        let theme = if self.s.settings.tint_enabled {
-            Command::ApplyTheme { window_id: window, colors: palette(ws.color) }
-        } else {
-            Command::ResetTheme { window_id: window }
-        };
-        vec![theme, Command::SetActionIcon { window_id: window, color: ws.color.to_hex(), title: ws.name.clone() }]
+        let label = ws
+            .icon
+            .clone()
+            .unwrap_or_else(|| ws.name.chars().next().map(|c| c.to_uppercase().collect()).unwrap_or_default());
+        vec![Command::SetActionIcon { window_id: window, color: ws.color.to_hex(), label, title: ws.name.clone() }]
     }
 
     pub(crate) fn persisted(&self) -> Persisted {

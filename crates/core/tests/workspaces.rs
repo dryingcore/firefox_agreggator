@@ -63,9 +63,8 @@ fn rename_recolor_seticon_persist_and_render() {
 
     let c = act(&mut e, UiAction::Recolor { id: "a".into(), color: Rgb::new(255, 0, 0) });
     assert!(persists(&c));
-    assert!(!has(&c, |c| matches!(c, Command::ApplyTheme { .. })), "a is not active anywhere");
+    assert!(!has(&c, |c| matches!(c, Command::SetActionIcon { .. })), "a is not active anywhere");
     let c = act(&mut e, UiAction::Recolor { id: "b".into(), color: Rgb::new(0, 255, 0) });
-    assert!(has(&c, |c| matches!(c, Command::ApplyTheme { window_id: 1, colors } if colors.tab_line == "#00ff00")));
     assert!(has(&c, |c| matches!(c, Command::SetActionIcon { window_id: 1, color, .. } if color == "#00ff00")));
 
     let c = act(&mut e, UiAction::SetIcon { id: "b".into(), icon: Some("🏠".into()) });
@@ -187,14 +186,12 @@ fn import_skips_pinned_tabs() {
 }
 
 #[test]
-fn disabling_tint_resets_theme_on_all_windows() {
+fn set_settings_persists_discard_time() {
     let mut e = setup();
-    let c = act(&mut e, UiAction::SetSettings { settings: Settings { tint_enabled: false, discard_after_minutes: 15 } });
-    assert!(has(&c, |c| matches!(c, Command::ResetTheme { window_id: 1 })));
+    let c = act(&mut e, UiAction::SetSettings { settings: Settings { discard_after_minutes: 30 } });
     assert!(persists(&c));
-    let c = act(&mut e, UiAction::SetSettings { settings: Settings { tint_enabled: true, discard_after_minutes: 30 } });
-    assert!(has(&c, |c| matches!(c, Command::ApplyTheme { window_id: 1, .. })));
     assert_eq!(e.state().settings.discard_after_minutes, 30);
+    assert!(!has(&c, |c| matches!(c, Command::SetActionIcon { .. })));
 }
 
 #[test]
@@ -232,7 +229,7 @@ fn tick_discards_only_idle_hidden_tabs() {
     assert!(ev_at(&mut e, T0 + 16.0 * MIN, Event::Tick).is_empty(), "already discarded");
 
     let mut e = Engine::new();
-    let raw = persisted_with(&[("a", "#5b8def"), ("b", "#e8743b")], json!({"tintEnabled": true, "discardAfterMinutes": 0}));
+    let raw = persisted_with(&[("a", "#5b8def"), ("b", "#e8743b")], json!({"discardAfterMinutes": 0}));
     init(&mut e, Some(raw), vec![window(1, Some("a"), vec![with_active(tab(10, 1, Some("a"))), hidden(accessed(tab(20, 1, Some("b")), 0.0))])]);
     assert!(ev_at(&mut e, T0 * 10.0, Event::Tick).is_empty());
 }

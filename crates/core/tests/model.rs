@@ -19,6 +19,5 @@ fn rgb_serializes_as_hex_string() {
 #[test]
 fn settings_defaults() {
     let s = Settings::default();
-    assert!(s.tint_enabled);
     assert_eq!(s.discard_after_minutes, 15);
 }

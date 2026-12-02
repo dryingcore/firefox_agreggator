@@ -33,6 +33,17 @@ fn corrupt_state_is_backed_up() {
 }
 
 #[test]
+fn legacy_settings_with_tint_still_load() {
+    // Version 0.1 stored a tintEnabled flag that no longer exists.
+    let raw = json!({"version":1,"workspaces":[{"id":"a","name":"A","color":"#5b8def"}],
+        "settings":{"tintEnabled":false,"discardAfterMinutes":30},"onboardingDone":true});
+    match load(Some(raw)) {
+        Loaded::Ok(p) => assert_eq!(p.settings.discard_after_minutes, 30),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
 fn newer_version_with_known_fields_loads() {
     let raw = json!({"version":2,"workspaces":[],"settings":{"tintEnabled":true,"discardAfterMinutes":15},"onboardingDone":true,"extra":1});
     assert!(matches!(load(Some(raw)), Loaded::Ok(_)));

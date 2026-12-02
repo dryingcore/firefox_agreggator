@@ -77,7 +77,7 @@ fn empty_active_workspace_gets_new_tab() {
 }
 
 #[test]
-fn init_applies_theme_and_icon_per_window() {
+fn init_sets_action_icon_per_window() {
     let mut e = Engine::new();
     let cmds = init(
         &mut e,
@@ -87,15 +87,29 @@ fn init_applies_theme_and_icon_per_window() {
             window(2, Some("b"), vec![with_active(tab(20, 2, Some("b")))]),
         ],
     );
-    assert!(has(&cmds, |c| matches!(c, Command::ApplyTheme { window_id: 1, colors } if colors.tab_line == "#5b8def")));
-    assert!(has(&cmds, |c| matches!(c, Command::ApplyTheme { window_id: 2, colors } if colors.tab_line == "#e8743b")));
-    assert!(has(&cmds, |c| matches!(c, Command::SetActionIcon { window_id: 2, color, title } if color == "#e8743b" && title == "b")));
+    assert!(has(&cmds, |c| matches!(c, Command::SetActionIcon { window_id: 1, color, .. } if color == "#5b8def")));
+    assert!(has(&cmds, |c| matches!(c, Command::SetActionIcon { window_id: 2, color, title, .. } if color == "#e8743b" && title == "b")));
+    let json = serde_json::to_string(&cmds).unwrap();
+    assert!(!json.contains("Theme"), "the extension must never touch the browser theme: {json}");
+}
 
+#[test]
+fn action_icon_label_is_icon_or_initial() {
     let mut e = Engine::new();
-    let raw = persisted_with(&[("a", "#5b8def")], json!({"tintEnabled": false, "discardAfterMinutes": 15}));
-    let cmds = init(&mut e, Some(raw), vec![window(1, Some("a"), vec![with_active(tab(10, 1, Some("a")))])]);
-    assert!(has(&cmds, |c| matches!(c, Command::ResetTheme { window_id: 1 })));
-    assert!(!has(&cmds, |c| matches!(c, Command::ApplyTheme { .. })));
+    let raw = json!({"version": 1, "workspaces": [
+        {"id": "a", "name": "ghzlog", "color": "#5b8def"},
+        {"id": "b", "name": "Pessoal", "color": "#7c5cff", "icon": "🏠"}
+    ], "onboardingDone": true});
+    let cmds = init(
+        &mut e,
+        Some(raw),
+        vec![
+            window(1, Some("a"), vec![with_active(tab(10, 1, Some("a")))]),
+            window(2, Some("b"), vec![with_active(tab(20, 2, Some("b")))]),
+        ],
+    );
+    assert!(has(&cmds, |c| matches!(c, Command::SetActionIcon { window_id: 1, label, .. } if label == "G")));
+    assert!(has(&cmds, |c| matches!(c, Command::SetActionIcon { window_id: 2, label, .. } if label == "🏠")));
 }
 
 #[test]

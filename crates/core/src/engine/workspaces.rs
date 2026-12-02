@@ -67,7 +67,7 @@ impl Engine {
             return Vec::new();
         }
         // The toolbar title shows the name.
-        let cmds = self.windows_showing(id).into_iter().flat_map(|w| self.theme_cmds(w)).collect();
+        let cmds = self.windows_showing(id).into_iter().flat_map(|w| self.icon_cmds(w)).collect();
         self.saved(cmds)
     }
 
@@ -75,7 +75,7 @@ impl Engine {
         if !self.edit(id, |w| w.color = color) {
             return Vec::new();
         }
-        let cmds = self.windows_showing(id).into_iter().flat_map(|w| self.theme_cmds(w)).collect();
+        let cmds = self.windows_showing(id).into_iter().flat_map(|w| self.icon_cmds(w)).collect();
         self.saved(cmds)
     }
 
@@ -208,16 +208,8 @@ impl Engine {
     }
 
     pub(crate) fn set_settings(&mut self, settings: Settings) -> Vec<Command> {
-        let tint_changed = settings.tint_enabled != self.s.settings.tint_enabled;
         self.s.settings = settings;
-        let mut cmds = Vec::new();
-        if tint_changed {
-            let windows: Vec<WindowId> = self.s.active_by_window.keys().copied().collect();
-            for w in windows {
-                cmds.extend(self.theme_cmds(w));
-            }
-        }
-        self.saved(cmds)
+        self.saved(Vec::new())
     }
 
     pub(crate) fn dismiss_onboarding(&mut self) -> Vec<Command> {

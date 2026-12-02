@@ -5,7 +5,6 @@ use tsify::Tsify;
 
 use crate::model::{Rgb, Settings, TabId, TabInfo, WindowId, WorkspaceId};
 use crate::persist::Persisted;
-use crate::theme::ThemeColors;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 #[serde(rename_all = "camelCase")]
@@ -151,9 +150,8 @@ pub enum Command {
     DiscardTabs { tab_ids: Vec<TabId> },
     MoveTabsToWindow { tab_ids: Vec<TabId>, window_id: WindowId },
     SetTabWorkspace { tab_id: TabId, workspace_id: WorkspaceId },
-    ApplyTheme { window_id: WindowId, colors: ThemeColors },
-    ResetTheme { window_id: WindowId },
-    SetActionIcon { window_id: WindowId, color: String, title: String },
+    /// Toolbar button: workspace color + `label` (its icon or initial).
+    SetActionIcon { window_id: WindowId, color: String, label: String, title: String },
     Persist { state: Persisted },
     BackupCorrupt {
         #[tsify(type = "unknown")]

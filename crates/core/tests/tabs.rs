@@ -58,7 +58,7 @@ fn switch_shows_activates_then_hides_in_order() {
     assert_eq!(shown(&c), set([20, 21]));
     assert_eq!(hidden_ids(&c), set([10, 11]));
     assert!(has(&c, |c| set_ws_to(c, 1, "b")));
-    assert!(has(&c, |c| matches!(c, Command::ApplyTheme { window_id: 1, colors } if colors.tab_line == "#e8743b")));
+    assert!(has(&c, |c| matches!(c, Command::SetActionIcon { window_id: 1, color, label, title } if color == "#e8743b" && label == "B" && title == "b")));
     assert!(has(&c, |c| matches!(c, Command::SetActionIcon { window_id: 1, .. })));
     assert!(matches!(c.last(), Some(Command::Render)));
     assert_eq!(active_of(&e, 1).as_deref(), Some("b"));
@@ -137,7 +137,7 @@ fn activating_foreign_tab_switches_workspace() {
     assert!(!has(&c, |c| matches!(c, Command::ActivateTab { .. })));
     assert_eq!(hidden_ids(&c), set([10, 11]));
     assert!(shown(&c).contains(&21));
-    assert!(has(&c, |c| matches!(c, Command::ApplyTheme { .. })));
+    assert!(has(&c, |c| matches!(c, Command::SetActionIcon { .. })));
 }
 
 #[test]
@@ -202,7 +202,7 @@ fn tear_off_new_window_inherits_tab_workspace() {
     let c = ev(&mut e, Event::TabAttached { tab_id: 20, window_id: 2 });
     assert!(has(&c, |c| set_ws_to(c, 2, "b")));
     assert_eq!(shown(&c), set([20]));
-    assert!(has(&c, |c| matches!(c, Command::ApplyTheme { window_id: 2, .. })));
+    assert!(has(&c, |c| matches!(c, Command::SetActionIcon { window_id: 2, .. })));
     assert_eq!(ws_of(&e, 20).as_deref(), Some("b"));
     assert_eq!(e.state().tabs[&20].window_id, 2);
 }
@@ -234,7 +234,7 @@ fn new_window_uses_last_focused_workspace() {
     assert_eq!(active_of(&e, 3).as_deref(), Some("b"));
     assert!(has(&c, |c| set_ws_to(c, 3, "b")));
     assert!(has(&c, |c| matches!(c, Command::SetTabWorkspace { tab_id: 60, workspace_id } if workspace_id.0 == "b")));
-    assert!(has(&c, |c| matches!(c, Command::ApplyTheme { window_id: 3, .. })));
+    assert!(has(&c, |c| matches!(c, Command::SetActionIcon { window_id: 3, .. })));
 }
 
 #[test]

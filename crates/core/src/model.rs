@@ -81,14 +81,13 @@ pub struct Workspace {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Tsify)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
-    pub tint_enabled: bool,
     /// Minutes a hidden tab may sit idle before being discarded. 0 = never.
     pub discard_after_minutes: u32,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { tint_enabled: true, discard_after_minutes: 15 }
+        Settings { discard_after_minutes: 15 }
     }
 }
 

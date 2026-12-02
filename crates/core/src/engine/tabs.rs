@@ -71,7 +71,7 @@ impl Engine {
                 cmds.push(Command::HideTabs { tab_ids: to_hide });
             }
         }
-        cmds.extend(self.theme_cmds(window));
+        cmds.extend(self.icon_cmds(window));
         cmds.push(Command::Render);
         cmds
     }
@@ -129,7 +129,7 @@ impl Engine {
     fn adopt_window(&mut self, window: WindowId, ws: WorkspaceId, cmds: &mut Vec<Command>) {
         self.s.active_by_window.insert(window, ws.clone());
         cmds.push(Command::SetWindowWorkspace { window_id: window, workspace_id: ws });
-        cmds.extend(self.theme_cmds(window));
+        cmds.extend(self.icon_cmds(window));
     }
 
     /// `window` just lost a tab of workspace `lost` (closed or dragged away).
